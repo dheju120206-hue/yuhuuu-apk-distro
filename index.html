@@ -1,477 +1,180 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Distro App - Manajemen Toko Pakaian</title>
-<style>
-  :root{--bg:#f4f5f7;--card:#fff;--text:#1c1c24;--muted:#6b7280;--primary:#111827;--accent:#e11d48;--line:#e5e7eb;--ok:#16a34a}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
-  .hidden{display:none!important}
-  button{cursor:pointer;font:inherit;border:0;border-radius:8px;padding:9px 14px;background:var(--primary);color:#fff}
-  button.accent{background:var(--accent)} button.ghost{background:#e5e7eb;color:var(--text)} button.sm{padding:5px 10px;font-size:13px}
-  input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff}
-  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-
-  /* LOGIN */
-  #loginPage{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#111827,#be123c)}
-  .login-box{background:var(--card);padding:32px;border-radius:16px;width:100%;max-width:360px}
-  .login-box h1{font-size:24px} .login-box p{color:var(--muted);margin:4px 0 12px;font-size:14px}
-  .login-box button{width:100%;margin-top:18px}
-  #loginErr{color:var(--accent);font-size:13px;margin-top:10px}
-
-  /* LAYOUT */
-  #app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-  aside{background:var(--primary);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
-  aside h2{font-size:20px;margin-bottom:16px;padding-left:8px}
-  aside a{color:#d1d5db;padding:10px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
-  aside a.active,aside a:hover{background:#ffffff1f;color:#fff}
-  aside .spacer{flex:1}
-  main{padding:24px;overflow-x:auto}
-  main h1{font-size:22px;margin-bottom:16px}
-  .badge{font-size:12px;color:#fbbf24;padding-left:8px;margin-bottom:10px}
-
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
-  .card{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--line)}
-  .card small{color:var(--muted)} .card b{display:block;font-size:24px;margin-top:6px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px}
-  .toolbar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap} .toolbar input{max-width:260px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)} th{color:var(--muted);font-weight:600}
-  .low{color:var(--accent);font-weight:600}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-  /* MODAL */
-  .modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:10}
-  .modal-box{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:440px}
-  .modal-box .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-
-  /* CETAK */
-  #printArea{display:none}
-  @media print{
-    body{background:#fff}
-    #loginPage,#app,.modal{display:none!important}
-    #printArea{display:block!important;color:#000;font-family:Arial,sans-serif;font-size:12px}
-    #printArea h2{font-size:18px;margin-bottom:2px} #printArea p{margin-bottom:10px;color:#444}
-    #printArea table{font-size:12px} #printArea th,#printArea td{border:1px solid #999;padding:5px 7px}
-    #printArea .struk{width:300px;margin:0 auto;font-family:'Courier New',monospace;font-size:12px}
-    #printArea .struk h2{text-align:center} #printArea .struk p{text-align:center;color:#000}
-    #printArea .struk hr{border:0;border-top:1px dashed #000;margin:8px 0}
-    #printArea .struk .baris{display:flex;justify-content:space-between;gap:8px}
-    #printArea .ttd{margin-top:40px;text-align:right}
-  }
-
-  @media(max-width:720px){
-    #app{grid-template-columns:1fr}
-    aside{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
-    aside h2{margin:0 10px 0 0} aside .spacer{display:none} .badge{display:none}
-    main{padding:14px}
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dheju Yuhuu - Kasir & Stok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- ============ HALAMAN LOGIN ============ -->
-<section id="loginPage">
-  <div class="login-box">
-    <h1>👕 Distro App</h1>
-    <p>Masuk untuk mengelola toko</p>
-    <label>Username</label><input id="user" value="admin" autocomplete="username">
-    <label>Password</label><input id="pass" type="password" value="admin123" autocomplete="current-password">
-    <button onclick="login()">Masuk</button>
-    <div id="loginErr"></div>
+  <!-- ===== LOGIN ===== -->
+  <section id="loginView" class="login">
+    <div class="login-art" aria-hidden="true">
+      <span>DHEJU</span><span>YUHUU</span><span>DHEJU</span>
+    </div>
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <h1>Masuk ke kasir</h1>
+      <p class="muted">Kelola stok baju dan catat penjualan toko.</p>
+      <label>Username
+        <input type="text" id="username" required placeholder="admin">
+      </label>
+      <label>Password
+        <input type="password" id="password" required placeholder="admin123">
+      </label>
+      <p id="loginError" class="error" role="alert"></p>
+      <button class="btn primary" type="submit">Masuk</button>
+      <p class="hint">Akun demo: <b>admin</b> / <b>admin123</b></p>
+    </form>
+  </section>
+
+  <!-- ===== APLIKASI ===== -->
+  <div id="appView" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand">DHEJU YUHUU<small>distro</small></div>
+      <nav id="nav">
+        <button data-page="dashboard" class="active">Dashboard</button>
+        <button data-page="barang">Data barang</button>
+        <button data-page="transaksi">Transaksi</button>
+        <button data-page="laporan">Laporan</button>
+      </nav>
+      <button id="logoutBtn" class="btn ghost logout">Keluar</button>
+    </aside>
+
+    <main class="content">
+
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page">
+        <header class="page-head">
+          <h2>Dashboard</h2>
+          <span id="today" class="muted"></span>
+        </header>
+        <div class="stats">
+          <div class="stat"><span class="muted">Jenis barang</span><b id="stBarang">0</b><small>dari maksimal 15</small></div>
+          <div class="stat"><span class="muted">Total stok</span><b id="stStok">0</b><small>pcs di rak</small></div>
+          <div class="stat"><span class="muted">Nilai stok</span><b id="stNilai">Rp 0</b><small>harga jual</small></div>
+          <div class="stat hot"><span>Penjualan hari ini</span><b id="stHariIni">Rp 0</b><small id="stTrxHariIni">0 transaksi</small></div>
+        </div>
+        <div class="panel">
+          <h3>Stok menipis</h3>
+          <div id="lowStock"></div>
+        </div>
+      </section>
+
+      <!-- Data barang -->
+      <section id="page-barang" class="page" hidden>
+        <header class="page-head">
+          <h2>Data barang <span id="kuota" class="chip"></span></h2>
+          <div class="actions">
+            <input type="search" id="cariBarang" placeholder="Cari nama atau kode">
+            <button class="btn" id="cetakBarangBtn">Cetak data barang</button>
+            <button class="btn primary" id="tambahBtn">Tambah barang</button>
+          </div>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Ukuran</th><th class="num">Harga</th><th class="num">Stok</th><th class="no-print">Aksi</th></tr>
+            </thead>
+            <tbody id="barangBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Transaksi -->
+      <section id="page-transaksi" class="page" hidden>
+        <header class="page-head"><h2>Transaksi</h2></header>
+        <div class="trx-grid">
+          <div class="panel">
+            <h3>Pilih barang</h3>
+            <div id="katalog" class="katalog"></div>
+          </div>
+          <div class="panel cart">
+            <h3>Keranjang</h3>
+            <div id="cartList"></div>
+            <div class="cart-total"><span>Total</span><b id="cartTotal">Rp 0</b></div>
+            <label>Uang diterima
+              <input type="number" id="bayar" min="0" placeholder="0">
+            </label>
+            <div class="cart-total small"><span>Kembalian</span><b id="kembali">Rp 0</b></div>
+            <p id="trxError" class="error" role="alert"></p>
+            <div class="actions col">
+              <button class="btn primary" id="bayarBtn">Simpan & cetak struk</button>
+              <button class="btn ghost" id="kosongkanBtn">Kosongkan keranjang</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Laporan -->
+      <section id="page-laporan" class="page" hidden>
+        <header class="page-head">
+          <h2>Laporan penjualan</h2>
+          <div class="actions">
+            <button class="btn" id="cetakLaporanBtn">Cetak laporan</button>
+            <button class="btn ghost" id="hapusRiwayatBtn">Hapus riwayat</button>
+          </div>
+        </header>
+        <div class="stats two">
+          <div class="stat"><span class="muted">Total transaksi</span><b id="lpTrx">0</b></div>
+          <div class="stat hot"><span>Total omzet</span><b id="lpOmzet">Rp 0</b></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No. transaksi</th><th>Waktu</th><th>Barang</th><th class="num">Total</th><th class="no-print">Struk</th></tr>
+            </thead>
+            <tbody id="laporanBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
   </div>
-</section>
 
-<!-- ============ APLIKASI UTAMA ============ -->
-<div id="app" class="hidden">
-  <aside>
-    <h2>👕 Distro App</h2>
-    <a data-page="dashboard" class="active">📊 Dashboard</a>
-    <a data-page="barang">📦 Data Barang</a>
-    <a data-page="transaksi">🧾 Transaksi</a>
-    <div class="spacer"></div>
-    <div class="badge" id="modeBadge"></div>
-    <a onclick="logout()">🚪 Keluar</a>
-  </aside>
-
-  <main>
-    <!-- Dashboard -->
-    <section id="page-dashboard">
-      <h1>Dashboard</h1>
-      <div class="cards">
-        <div class="card"><small>Jenis Barang</small><b id="stJenis">0</b></div>
-        <div class="card"><small>Total Stok</small><b id="stStok">0</b></div>
-        <div class="card"><small>Jumlah Transaksi</small><b id="stTrx">0</b></div>
-        <div class="card"><small>Total Omzet</small><b id="stOmzet">Rp 0</b></div>
+  <!-- ===== FORM BARANG ===== -->
+  <dialog id="barangDialog">
+    <form id="barangForm" method="dialog">
+      <h3 id="dialogTitle">Tambah barang</h3>
+      <input type="hidden" id="fId">
+      <label>Nama barang
+        <input type="text" id="fNama" required maxlength="40" placeholder="Kaos Oversize Dheju">
+      </label>
+      <div class="row">
+        <label>Kategori
+          <select id="fKategori" required>
+            <option>Kaos</option><option>Kemeja</option><option>Hoodie</option>
+            <option>Jaket</option><option>Celana</option><option>Topi</option><option>Aksesoris</option>
+          </select>
+        </label>
+        <label>Ukuran
+          <input type="text" id="fUkuran" required maxlength="12" placeholder="S, M, L, XL">
+        </label>
       </div>
-      <div class="panel">
-        <h3 style="margin-bottom:10px">⚠️ Stok Menipis (≤ 5)</h3>
-        <table><thead><tr><th>Barang</th><th>Kategori</th><th>Stok</th></tr></thead><tbody id="lowStock"></tbody></table>
+      <div class="row">
+        <label>Harga jual (Rp)
+          <input type="number" id="fHarga" required min="1000" step="500">
+        </label>
+        <label>Stok
+          <input type="number" id="fStok" required min="0">
+        </label>
       </div>
-    </section>
-
-    <!-- Data Barang -->
-    <section id="page-barang" class="hidden">
-      <h1>Data Barang</h1>
-      <div class="panel">
-        <div class="toolbar">
-          <input id="cari" placeholder="Cari barang..." oninput="renderBarang()">
-          <button class="accent" onclick="openForm()">+ Tambah Barang</button>
-          <button class="ghost" onclick="seedBarang(true)">⬇ Muat 20 Data Contoh</button>
-          <button class="ghost" onclick="cetakBarang()">🖨 Cetak Data Barang</button>
-        </div>
-        <table>
-          <thead><tr><th>Nama</th><th>Kategori</th><th>Ukuran</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
-          <tbody id="tbBarang"></tbody>
-        </table>
+      <p id="formError" class="error" role="alert"></p>
+      <div class="actions end">
+        <button type="button" class="btn ghost" id="batalBtn">Batal</button>
+        <button type="submit" class="btn primary">Simpan barang</button>
       </div>
-    </section>
+    </form>
+  </dialog>
 
-    <!-- Transaksi -->
-    <section id="page-transaksi" class="hidden">
-      <h1>Transaksi</h1>
-      <div class="panel">
-        <h3>Transaksi Baru</h3>
-        <label>Nama Pembeli</label><input id="trxPembeli" placeholder="Umum">
-        <div class="row">
-          <div><label>Barang</label><select id="trxBarang" onchange="hitungTotal()"></select></div>
-          <div><label>Jumlah</label><input id="trxQty" type="number" min="1" value="1" oninput="hitungTotal()"></div>
-        </div>
-        <label>Total</label><input id="trxTotal" readonly>
-        <button class="accent" style="margin-top:14px" onclick="simpanTransaksi()">Simpan Transaksi</button>
-      </div>
-      <div class="panel">
-        <div class="toolbar" style="justify-content:space-between;align-items:center">
-          <h3>Riwayat Transaksi</h3>
-          <button class="ghost" onclick="cetakLaporanTransaksi()">🖨 Cetak Laporan</button>
-        </div>
-        <table>
-          <thead><tr><th>Tanggal</th><th>Pembeli</th><th>Barang</th><th>Qty</th><th>Total</th><th>Aksi</th></tr></thead>
-          <tbody id="tbTrx"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-</div>
+  <div id="toast" class="toast" role="status"></div>
 
-<!-- Area khusus cetak (hanya tampil saat print) -->
-<div id="printArea"></div>
+  <!-- Area khusus cetak -->
+  <div id="printArea"></div>
 
-<!-- ============ MODAL FORM BARANG ============ -->
-<div class="modal hidden" id="modal">
-  <div class="modal-box">
-    <h3 id="modalTitle">Tambah Barang</h3>
-    <input type="hidden" id="fId">
-    <label>Nama Barang</label><input id="fNama" placeholder="Kaos Oversize Hitam">
-    <div class="row">
-      <div><label>Kategori</label>
-        <select id="fKategori"><option>Kaos</option><option>Kemeja</option><option>Hoodie</option><option>Jaket</option><option>Celana</option><option>Topi</option><option>Aksesoris</option></select></div>
-      <div><label>Ukuran</label>
-        <select id="fUkuran"><option>S</option><option>M</option><option selected>L</option><option>XL</option><option>All Size</option></select></div>
-    </div>
-    <div class="row">
-      <div><label>Harga (Rp)</label><input id="fHarga" type="number" min="0"></div>
-      <div><label>Stok</label><input id="fStok" type="number" min="0"></div>
-    </div>
-    <div class="actions">
-      <button class="ghost" onclick="closeForm()">Batal</button>
-      <button class="accent" onclick="simpanBarang()">Simpan</button>
-    </div>
-  </div>
-</div>
-
-<script>
-/* =====================================================================
-   KONFIGURASI DATABASE CLOUD (Tahap 4)
-   - Kosongkan FIREBASE_CONFIG  -> data disimpan di localStorage (mode lokal)
-   - Isi FIREBASE_CONFIG        -> data disimpan di Firebase Firestore (online)
-   Ambil config dari: Firebase Console > Project settings > Your apps > Web app
-   ===================================================================== */
-const FIREBASE_CONFIG = null;
-/* contoh:
-const FIREBASE_CONFIG = {
-  apiKey: "xxx", authDomain: "xxx.firebaseapp.com", projectId: "xxx",
-  storageBucket: "xxx.appspot.com", messagingSenderId: "xxx", appId: "xxx"
-};
-*/
-
-/* ---------- Lapisan data (list / save / remove) ---------- */
-const Db = {
-  fs: null,
-  async init(){
-    if(!FIREBASE_CONFIG) return;
-    const load = src => new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=err;document.head.appendChild(s)});
-    await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-    await load('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
-    firebase.initializeApp(FIREBASE_CONFIG);
-    this.fs = firebase.firestore();
-  },
-  async list(col){
-    if(this.fs){
-      const snap = await this.fs.collection(col).get();
-      return snap.docs.map(d=>({...d.data(), id:d.id}));
-    }
-    return JSON.parse(localStorage.getItem('distro_'+col) || '[]');
-  },
-  async save(col, obj){
-    if(this.fs){
-      const {id, ...data} = obj;
-      if(id) await this.fs.collection(col).doc(id).set(data);
-      else await this.fs.collection(col).add(data);
-      return;
-    }
-    const all = await this.list(col);
-    if(obj.id){ const i = all.findIndex(x=>x.id===obj.id); all[i] = obj; }
-    else { obj.id = 'id' + Date.now() + Math.random().toString(36).slice(2,6); all.push(obj); }
-    localStorage.setItem('distro_'+col, JSON.stringify(all));
-  },
-  async remove(col, id){
-    if(this.fs){ await this.fs.collection(col).doc(id).delete(); return; }
-    const all = (await this.list(col)).filter(x=>x.id!==id);
-    localStorage.setItem('distro_'+col, JSON.stringify(all));
-  }
-};
-
-/* ---------- Helper ---------- */
-const $ = id => document.getElementById(id);
-const rp = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
-const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let barang = [], transaksi = [];
-
-/* ---------- 20 Data Contoh Barang ---------- */
-const SEED = [
-  {nama:'Kaos Oversize Hitam',kategori:'Kaos',ukuran:'L',harga:95000,stok:40},
-  {nama:'Kaos Oversize Putih',kategori:'Kaos',ukuran:'XL',harga:95000,stok:35},
-  {nama:'Kaos Polos Cotton Combed 30s',kategori:'Kaos',ukuran:'M',harga:65000,stok:60},
-  {nama:'Kaos Sablon Rock Band',kategori:'Kaos',ukuran:'L',harga:110000,stok:25},
-  {nama:'Kaos Lengan Panjang Navy',kategori:'Kaos',ukuran:'L',harga:105000,stok:18},
-  {nama:'Kemeja Flanel Kotak Merah',kategori:'Kemeja',ukuran:'L',harga:185000,stok:15},
-  {nama:'Kemeja Flanel Kotak Hijau',kategori:'Kemeja',ukuran:'M',harga:185000,stok:12},
-  {nama:'Kemeja Denim Washed',kategori:'Kemeja',ukuran:'XL',harga:225000,stok:8},
-  {nama:'Hoodie Zipper Abu',kategori:'Hoodie',ukuran:'L',harga:245000,stok:20},
-  {nama:'Hoodie Pullover Hitam',kategori:'Hoodie',ukuran:'XL',harga:230000,stok:22},
-  {nama:'Hoodie Crewneck Maroon',kategori:'Hoodie',ukuran:'M',harga:210000,stok:4},
-  {nama:'Jaket Bomber Olive',kategori:'Jaket',ukuran:'L',harga:320000,stok:10},
-  {nama:'Jaket Varsity Hitam Putih',kategori:'Jaket',ukuran:'M',harga:350000,stok:6},
-  {nama:'Jaket Jeans Biru',kategori:'Jaket',ukuran:'XL',harga:380000,stok:5},
-  {nama:'Celana Chino Krem',kategori:'Celana',ukuran:'M',harga:195000,stok:25},
-  {nama:'Celana Cargo Hitam',kategori:'Celana',ukuran:'L',harga:215000,stok:18},
-  {nama:'Celana Jeans Slim Fit',kategori:'Celana',ukuran:'L',harga:260000,stok:14},
-  {nama:'Topi Baseball Logo Distro',kategori:'Topi',ukuran:'All Size',harga:65000,stok:30},
-  {nama:'Topi Bucket Hitam',kategori:'Topi',ukuran:'All Size',harga:75000,stok:3},
-  {nama:'Tote Bag Kanvas Sablon',kategori:'Aksesoris',ukuran:'All Size',harga:55000,stok:45}
-];
-
-async function seedBarang(manual){
-  if(manual && !confirm('Tambahkan 20 data barang contoh?')) return;
-  for(const b of SEED) await Db.save('barang', {...b});
-  localStorage.setItem('distro_seeded','1');
-  await refresh();
-}
-
-/* ---------- Login ---------- */
-// CATATAN: login ini hanya demo (client-side). Untuk produksi gunakan Firebase Authentication.
-const USERS = [{u:'admin', p:'admin123'}];
-
-function login(){
-  const ok = USERS.some(x=>x.u===$('user').value.trim() && x.p===$('pass').value);
-  if(!ok){ $('loginErr').textContent = 'Username atau password salah.'; return; }
-  sessionStorage.setItem('distro_login','1');
-  masuk();
-}
-function logout(){ sessionStorage.removeItem('distro_login'); location.reload(); }
-
-async function masuk(){
-  $('loginPage').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  $('modeBadge').textContent = Db.fs ? '☁️ Database: Cloud' : '💾 Database: Lokal';
-  const awal = await Db.list('barang');
-  if(awal.length === 0 && !localStorage.getItem('distro_seeded')) await seedBarang(false);
-  else await refresh();
-  showPage('dashboard');
-}
-
-/* ---------- Navigasi ---------- */
-document.querySelectorAll('aside a[data-page]').forEach(a=>a.onclick=()=>showPage(a.dataset.page));
-function showPage(name){
-  ['dashboard','barang','transaksi'].forEach(p=>$('page-'+p).classList.toggle('hidden', p!==name));
-  document.querySelectorAll('aside a[data-page]').forEach(a=>a.classList.toggle('active', a.dataset.page===name));
-}
-
-async function refresh(){
-  barang = await Db.list('barang');
-  transaksi = await Db.list('transaksi');
-  renderDashboard(); renderBarang(); renderTransaksi();
-}
-
-/* ---------- Dashboard ---------- */
-function renderDashboard(){
-  $('stJenis').textContent = barang.length;
-  $('stStok').textContent = barang.reduce((a,b)=>a+Number(b.stok),0);
-  $('stTrx').textContent = transaksi.length;
-  $('stOmzet').textContent = rp(transaksi.reduce((a,t)=>a+Number(t.total),0));
-  const low = barang.filter(b=>Number(b.stok)<=5);
-  $('lowStock').innerHTML = low.length
-    ? low.map(b=>`<tr><td>${esc(b.nama)} (${esc(b.ukuran)})</td><td>${esc(b.kategori)}</td><td class="low">${b.stok}</td></tr>`).join('')
-    : '<tr><td colspan="3">Semua stok aman 👍</td></tr>';
-}
-
-/* ---------- CRUD Barang ---------- */
-function renderBarang(){
-  const q = $('cari').value.toLowerCase();
-  const data = barang.filter(b=>(b.nama+b.kategori).toLowerCase().includes(q));
-  $('tbBarang').innerHTML = data.length ? data.map(b=>`
-    <tr>
-      <td>${esc(b.nama)}</td><td>${esc(b.kategori)}</td><td>${esc(b.ukuran)}</td>
-      <td>${rp(b.harga)}</td><td class="${b.stok<=5?'low':''}">${b.stok}</td>
-      <td>
-        <button class="sm ghost" onclick="openForm('${b.id}')">Edit</button>
-        <button class="sm accent" onclick="hapusBarang('${b.id}')">Hapus</button>
-      </td>
-    </tr>`).join('') : '<tr><td colspan="6">Belum ada data barang.</td></tr>';
-
-  // isi dropdown transaksi
-  $('trxBarang').innerHTML = barang.filter(b=>b.stok>0)
-    .map(b=>`<option value="${b.id}">${esc(b.nama)} (${esc(b.ukuran)}) - stok ${b.stok}</option>`).join('');
-  hitungTotal();
-}
-
-function openForm(id){
-  const b = barang.find(x=>x.id===id) || {};
-  $('modalTitle').textContent = id ? 'Edit Barang' : 'Tambah Barang';
-  $('fId').value = b.id || '';
-  $('fNama').value = b.nama || '';
-  $('fKategori').value = b.kategori || 'Kaos';
-  $('fUkuran').value = b.ukuran || 'L';
-  $('fHarga').value = b.harga ?? '';
-  $('fStok').value = b.stok ?? '';
-  $('modal').classList.remove('hidden');
-}
-function closeForm(){ $('modal').classList.add('hidden'); }
-
-async function simpanBarang(){
-  const obj = {
-    id: $('fId').value || undefined,
-    nama: $('fNama').value.trim(),
-    kategori: $('fKategori').value,
-    ukuran: $('fUkuran').value,
-    harga: Number($('fHarga').value),
-    stok: Number($('fStok').value)
-  };
-  if(!obj.nama || !(obj.harga>=0) || !(obj.stok>=0) || $('fHarga').value==='' || $('fStok').value===''){
-    alert('Lengkapi nama, harga, dan stok dengan benar.'); return;
-  }
-  await Db.save('barang', obj);
-  closeForm(); await refresh();
-}
-
-async function hapusBarang(id){
-  if(!confirm('Hapus barang ini?')) return;
-  await Db.remove('barang', id); await refresh();
-}
-
-/* ---------- Transaksi ---------- */
-function hitungTotal(){
-  const b = barang.find(x=>x.id===$('trxBarang').value);
-  $('trxTotal').value = b ? rp(b.harga * Number($('trxQty').value||0)) : '';
-}
-
-async function simpanTransaksi(){
-  const b = barang.find(x=>x.id===$('trxBarang').value);
-  const qty = Number($('trxQty').value);
-  if(!b){ alert('Pilih barang terlebih dahulu.'); return; }
-  if(!(qty>0)){ alert('Jumlah tidak valid.'); return; }
-  if(qty > b.stok){ alert('Stok tidak cukup. Sisa: ' + b.stok); return; }
-
-  await Db.save('transaksi', {
-    tanggal: new Date().toISOString(),
-    pembeli: $('trxPembeli').value.trim() || 'Umum',
-    barang: `${b.nama} (${b.ukuran})`,
-    qty, total: b.harga * qty
-  });
-  await Db.save('barang', {...b, stok: b.stok - qty});   // kurangi stok
-  $('trxPembeli').value = ''; $('trxQty').value = 1;
-  await refresh();
-  alert('Transaksi berhasil disimpan ✅');
-}
-
-function renderTransaksi(){
-  const data = [...transaksi].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
-  $('tbTrx').innerHTML = data.length ? data.map(t=>`
-    <tr><td>${new Date(t.tanggal).toLocaleString('id-ID')}</td><td>${esc(t.pembeli)}</td>
-    <td>${esc(t.barang)}</td><td>${t.qty}</td><td>${rp(t.total)}</td>
-    <td><button class="sm ghost" onclick="cetakStruk('${t.id}')">🖨 Struk</button></td></tr>`).join('')
-    : '<tr><td colspan="6">Belum ada transaksi.</td></tr>';
-}
-
-/* ---------- Cetak ---------- */
-const NAMA_TOKO = 'Distro App';
-const tglNow = () => new Date().toLocaleString('id-ID');
-
-function cetak(html){
-  $('printArea').innerHTML = html;
-  window.print();
-}
-
-function cetakStruk(id){
-  const t = transaksi.find(x=>x.id===id);
-  if(!t) return;
-  const harga = t.qty ? t.total / t.qty : 0;
-  cetak(`
-    <div class="struk">
-      <h2>${NAMA_TOKO}</h2>
-      <p>Toko Pakaian &amp; Distro</p>
-      <hr>
-      <div class="baris"><span>Tanggal</span><span>${new Date(t.tanggal).toLocaleString('id-ID')}</span></div>
-      <div class="baris"><span>Pembeli</span><span>${esc(t.pembeli)}</span></div>
-      <hr>
-      <div>${esc(t.barang)}</div>
-      <div class="baris"><span>${t.qty} x ${rp(harga)}</span><span>${rp(t.total)}</span></div>
-      <hr>
-      <div class="baris"><b>TOTAL</b><b>${rp(t.total)}</b></div>
-      <hr>
-      <p>Terima kasih sudah berbelanja!</p>
-    </div>`);
-}
-
-function cetakBarang(){
-  const q = $('cari').value.toLowerCase();
-  const data = barang.filter(b=>(b.nama+b.kategori).toLowerCase().includes(q));
-  const totalStok = data.reduce((a,b)=>a+Number(b.stok),0);
-  const nilai = data.reduce((a,b)=>a+Number(b.stok)*Number(b.harga),0);
-  cetak(`
-    <h2>${NAMA_TOKO} - Laporan Data Barang</h2>
-    <p>Dicetak: ${tglNow()}</p>
-    <table>
-      <thead><tr><th>No</th><th>Nama</th><th>Kategori</th><th>Ukuran</th><th>Harga</th><th>Stok</th></tr></thead>
-      <tbody>${data.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(b.nama)}</td><td>${esc(b.kategori)}</td><td>${esc(b.ukuran)}</td><td>${rp(b.harga)}</td><td>${b.stok}</td></tr>`).join('')}</tbody>
-    </table>
-    <p style="margin-top:10px">Total jenis: <b>${data.length}</b> | Total stok: <b>${totalStok}</b> | Nilai stok: <b>${rp(nilai)}</b></p>
-    <div class="ttd">Mengetahui,<br><br><br>( ____________ )</div>`);
-}
-
-function cetakLaporanTransaksi(){
-  const data = [...transaksi].sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
-  const omzet = data.reduce((a,t)=>a+Number(t.total),0);
-  cetak(`
-    <h2>${NAMA_TOKO} - Laporan Transaksi</h2>
-    <p>Dicetak: ${tglNow()}</p>
-    <table>
-      <thead><tr><th>No</th><th>Tanggal</th><th>Pembeli</th><th>Barang</th><th>Qty</th><th>Total</th></tr></thead>
-      <tbody>${data.map((t,i)=>`<tr><td>${i+1}</td><td>${new Date(t.tanggal).toLocaleString('id-ID')}</td><td>${esc(t.pembeli)}</td><td>${esc(t.barang)}</td><td>${t.qty}</td><td>${rp(t.total)}</td></tr>`).join('')}</tbody>
-    </table>
-    <p style="margin-top:10px">Jumlah transaksi: <b>${data.length}</b> | Total omzet: <b>${rp(omzet)}</b></p>
-    <div class="ttd">Mengetahui,<br><br><br>( ____________ )</div>`);
-}
-
-/* ---------- Mulai ---------- */
-(async function start(){
-  try { await Db.init(); } catch(e){ console.error('Firebase gagal dimuat, pakai mode lokal.', e); Db.fs = null; }
-  $('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
-  if(sessionStorage.getItem('distro_login')) masuk();
-})();
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
